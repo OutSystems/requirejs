@@ -1186,15 +1186,17 @@ var requirejs, require, define;
             },
 
             emit: function (name, evt) {
-                each(this.events[name], function (cb) {
-                    cb(evt);
-                });
+                var listeners = this.events[name];
                 if (name === 'error') {
-                    //Now that the error handler was triggered, remove
-                    //the listeners, since this broken Module instance
-                    //can stay around for a while in the registry.
+                    //Remove the listeners, since this broken Module instance
+                    //can stay around for a while in the registry. Do it before
+                    //calling them: in a circular dependency the error comes
+                    //back to this module.
                     delete this.events[name];
                 }
+                each(listeners, function (cb) {
+                    cb(evt);
+                });
             }
         };
 

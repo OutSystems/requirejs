@@ -17,13 +17,14 @@ function configure(context, json) {
     vm.runInContext('require.config(JSON.parse(json))', context);
 }
 
-async function failToLoad(context, modules, entry, failedId) {
+async function failToLoad(context, modules, entry, failedId, { useErrback = false } = {}) {
     const errors = [];
     let loader;
     context.requirejs.load = (requireContext) => { loader = requireContext; };
-    context.requirejs.onError = (error) => errors.push(error);
+    const onError = (error) => errors.push(error);
+    context.requirejs.onError = useErrback ? assert.fail : onError;
     Object.entries(modules).forEach(([id, deps]) => context.define(id, deps, () => {}));
-    context.require([entry], () => {});
+    context.require([entry], () => {}, useErrback ? onError : undefined);
     await new Promise((resolve) => setTimeout(resolve, 50));
 
     context.fail = () => loader.onScriptError({
@@ -90,6 +91,17 @@ async function failToLoad(context, modules, entry, failedId) {
 
             // Act
             const errors = await failToLoad(context, { A: ['B', 'C'], B: ['A'] }, 'A', 'C');
+
+            // Assert
+            assert.deepEqual(errors, [{ type: 'scripterror', modules: ['C'], parents: ['A', 'B'] }]);
+        });
+
+        test('failed load in a circular dependency calls the error callback once', async () => {
+            // Arrange
+            const context = loadRequire(file);
+
+            // Act
+            const errors = await failToLoad(context, { A: ['B', 'C'], B: ['A'] }, 'A', 'C', { useErrback: true });
 
             // Assert
             assert.deepEqual(errors, [{ type: 'scripterror', modules: ['C'], parents: ['A', 'B'] }]);
