@@ -94,7 +94,7 @@ var requirejs, require, define;
     function eachProp(obj, func) {
         var prop;
         for (prop in obj) {
-            if (hasProp(obj, prop)) {
+            if (hasProp(obj, prop) && prop !== '__proto__' && prop !== 'constructor') {
                 if (func(obj[prop], prop)) {
                     break;
                 }
@@ -1733,7 +1733,7 @@ var requirejs, require, define;
                         eachProp(registry, function(value, key) {
                             if (key.indexOf('_@r') !== 0) {
                                 each(value.depMaps, function(depMap) {
-                                    if (depMap.id === attrId) {
+                                    if (depMap.id === attrId && parents.indexOf(key) === -1) {
                                         parents.push(key);
                                         attrId = key;
                                         matchFound = true;
@@ -1805,7 +1805,6 @@ var requirejs, require, define;
         return context.require(deps, callback, errback);
     };
 
-    // If this function is altered, please replicate the changes in the configSanitized.html test file
     function sanitizeConfig(config) {
         // Denylist of potentially harmful properties or values
         var denylist = ["__proto__", "constructor", "prototype"];

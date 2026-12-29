@@ -12,6 +12,11 @@ stages:
     pool:
       vmImage: 'ubuntu-latest'
     steps:
+      - task: NodeTool@0
+        displayName: 'Install Node.js'
+        retryCountOnTaskFailure: 3
+        inputs:
+          versionSpec: '24.19.0'
       - task: npmAuthenticate@0
         inputs:
           workingFile: '.npmrc'
@@ -20,3 +25,5 @@ stages:
           npm i -y
           npx uglifyjs require.js -mc --comments -o ./output.txt
         displayName: Bundling requirejs
+      - script: npm test
+        displayName: Tests

@@ -34,6 +34,12 @@ stages:
       inputs:
         versionSpec: 5.2.x
 
+    - task: NodeTool@0
+      displayName: 'Install Node.js'
+      retryCountOnTaskFailure: 3
+      inputs:
+        versionSpec: '24.19.0'
+
     #Restore the project packages
     - task: npmAuthenticate@0
       inputs:
