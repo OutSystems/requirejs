@@ -44,7 +44,6 @@ stages:
     - task: npmAuthenticate@0
       inputs:
         workingFile: '.npmrc'
-        customEndpoint: 'NPM Authentication Token'
 
     - task: cake-build.cake.cake-build-task.Cake@0
       displayName: Install
@@ -95,7 +94,6 @@ stages:
           - task: npmAuthenticate@0
             inputs:
               workingFile: '.npmrc'
-              customEndpoint: 'NPM Authentication Token'
           #Retrieve current version
           - bash: |
               VERSION=`cat "package.json" | jq -r ".version"`
