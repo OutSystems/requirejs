@@ -16,7 +16,7 @@ stages:
         displayName: 'Install Node.js'
         retryCountOnTaskFailure: 3
         inputs:
-          versionSpec: '20.2.x'
+          versionSpec: '24.19.0'
       - task: npmAuthenticate@0
         inputs:
           workingFile: '.npmrc'

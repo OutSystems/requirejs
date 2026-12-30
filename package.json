@@ -11,7 +11,7 @@
     "r_js": "./bin/r.js"
   },
   "scripts": {
-    "test": "node --test tests/unit/require.test.js",
+    "test": "node --test \"tests/unit/*.test.js\"",
     "bump": "node ./scripts/bump-version",
     "build": "npm install && mkdirp ./bin && npm run copyfile && npm run minifyfile",
     "copyfile": "copy \"node_modules\\\\requirejs\\\\bin\\\\r.js\" \"bin\"",
