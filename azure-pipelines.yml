@@ -36,7 +36,6 @@ stages:
           - task: npmAuthenticate@0
             inputs:
               workingFile: '.npmrc'
-              customEndpoint: 'NPM Authentication Token'
           - script: | 
               npm version prerelease --preid=outsystems --no-git-tag-version
               git branch --no-color --show-current
