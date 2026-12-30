@@ -1,6 +1,6 @@
 {
   "name": "requirejs",
-  "version": "2.3.7-outsystems.9",
+  "version": "2.3.8-outsystems.10",
   "license": "MIT",
   "volo": {
     "url": "https://raw.github.com/outsystems/requirejs/{version}/require.js"
