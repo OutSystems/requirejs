@@ -22,7 +22,7 @@ stages:
           workingFile: '.npmrc'
       - script: | 
           npm i -y
-          npx uglifyjs require.js -mc --comments -o ./output.txt
+          npx uglifyjs require.js -mc --comments -o ./require.min.js
         displayName: Bundling requirejs
       - script: npm test
         displayName: Tests

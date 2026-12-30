@@ -1807,24 +1807,12 @@ var requirejs, require, define;
         return context.require(deps, callback, errback);
     };
 
-    function sanitizeConfig(config) {
-        // Denylist of potentially harmful properties or values
-        var denylist = ["__proto__", "constructor", "prototype"];
-        for (var key in config) {
-            if (denylist.includes(key)) {
-                delete config[key];
-            }
-        }
-        return config;
-    }
-
     /**
      * Support require.config() to make it easier to cooperate with other
      * AMD loaders on globally agreed names.
      */
     req.config = function (config) {
-        var sanitizedConfig = sanitizeConfig(config);
-        return req(sanitizedConfig);
+        return req(config);
     };
 
     /**
