@@ -94,7 +94,7 @@ var requirejs, require, define;
     function eachProp(obj, func) {
         var prop;
         for (prop in obj) {
-            if (hasProp(obj, prop)) {
+            if (hasProp(obj, prop) && prop !== '__proto__' && prop !== 'constructor') {
                 if (func(obj[prop], prop)) {
                     break;
                 }
@@ -1186,15 +1186,17 @@ var requirejs, require, define;
             },
 
             emit: function (name, evt) {
-                each(this.events[name], function (cb) {
-                    cb(evt);
-                });
+                var listeners = this.events[name];
                 if (name === 'error') {
-                    //Now that the error handler was triggered, remove
-                    //the listeners, since this broken Module instance
-                    //can stay around for a while in the registry.
+                    //Remove the listeners, since this broken Module instance
+                    //can stay around for a while in the registry. Do it before
+                    //calling them: in a circular dependency the error comes
+                    //back to this module.
                     delete this.events[name];
                 }
+                each(listeners, function (cb) {
+                    cb(evt);
+                });
             }
         };
 
@@ -1805,25 +1807,12 @@ var requirejs, require, define;
         return context.require(deps, callback, errback);
     };
 
-    // If this function is altered, please replicate the changes in the configSanitized.html test file
-    function sanitizeConfig(config) {
-        // Denylist of potentially harmful properties or values
-        var denylist = ["__proto__", "constructor", "prototype"];
-        for (var key in config) {
-            if (denylist.includes(key)) {
-                delete config[key];
-            }
-        }
-        return config;
-    }
-
     /**
      * Support require.config() to make it easier to cooperate with other
      * AMD loaders on globally agreed names.
      */
     req.config = function (config) {
-        var sanitizedConfig = sanitizeConfig(config);
-        return req(sanitizedConfig);
+        return req(config);
     };
 
     /**
