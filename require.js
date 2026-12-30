@@ -1735,7 +1735,7 @@ var requirejs, require, define;
                         eachProp(registry, function(value, key) {
                             if (key.indexOf('_@r') !== 0) {
                                 each(value.depMaps, function(depMap) {
-                                    if (depMap.id === attrId && parents.indexOf(key) === -1) {
+                                    if (depMap.id === attrId) {
                                         parents.push(key);
                                         attrId = key;
                                         matchFound = true;

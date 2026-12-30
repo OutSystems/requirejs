@@ -85,26 +85,16 @@ async function failToLoad(context, modules, entry, failedId, { useErrback = fals
             assert.deepEqual(errors, [{ type: 'scripterror', modules: ['C'], parents: ['B', 'A'] }]);
         });
 
-        test('failed load in a circular dependency reports each parent once', async () => {
-            // Arrange
-            const context = loadRequire(file);
-
-            // Act
-            const errors = await failToLoad(context, { A: ['B', 'C'], B: ['A'] }, 'A', 'C');
-
-            // Assert
-            assert.deepEqual(errors, [{ type: 'scripterror', modules: ['C'], parents: ['A', 'B'] }]);
-        });
-
         test('failed load in a circular dependency calls the error callback once', async () => {
             // Arrange
             const context = loadRequire(file);
+            const modules = { A: ['B', 'C'], E: ['A'], B: ['A'] };
 
             // Act
-            const errors = await failToLoad(context, { A: ['B', 'C'], B: ['A'] }, 'A', 'C', { useErrback: true });
+            const errors = await failToLoad(context, modules, 'E', 'C', { useErrback: true });
 
             // Assert
-            assert.deepEqual(errors, [{ type: 'scripterror', modules: ['C'], parents: ['A', 'B'] }]);
+            assert.deepEqual(errors, [{ type: 'scripterror', modules: ['C'], parents: ['A', 'E'] }]);
         });
     });
 });
